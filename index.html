@@ -1,79 +1,1176 @@
-zw<!DOCTYPE html>
-<html>
+
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <script src='//libtl.com/sdk.js' data-zone='12373938' data-sdk='show_12373938'></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rewards Zone</title>
+
+  <!-- Telegram SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Your advertising SDK -->
+  <script src="https://libtl.com/sdk.js"
+    data-zone="12373938"
+    data-sdk="show_12373938"></script>
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
-      padding: 20px;
-      font-family: Arial, sans-serif;
+      padding: 18px;
       background: #101827;
       color: white;
+      font-family: Arial, sans-serif;
     }
-    h1 { color: #60a5fa; }
+
+    h1 {
+      color: #60a5fa;
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      color: #9ca3af;
+      font-size: 14px;
+    }
+
     .balance {
-      background: #1e3a8a;
-      padding: 22px;
-      border-radius: 16px;
+      background: linear-gradient(135deg, #1e40af, #4338ca);
+      padding: 24px;
+      border-radius: 18px;
       margin: 20px 0;
     }
+
+    .balance h2 {
+      font-size: 34px;
+      margin: 10px 0;
+    }
+
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
     .item {
       background: #1f2937;
-      padding: 18px;
-      margin: 12px 0;
-      border-radius: 12px;
+      padding: 20px 12px;
+      border-radius: 14px;
+      text-align: center;
       cursor: pointer;
+      border: 1px solid #374151;
+      font-size: 15px;
     }
-    .item:active { background: #374151; }
-    #content { color: #d1d5db; }
+
+    .item:active {
+      background: #374151;
+    }
+
+    .item span {
+      display: block;
+      font-size: 26px;
+      margin-bottom: 9px;
+    }
+
+    .section {
+      display: none;
+      background: #1f2937;
+      padding: 20px;
+      border-radius: 15px;
+      margin-top: 20px;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .section h2 {
+      color: #60a5fa;
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 15px;
+      margin-top: 10px;
+    }
+
+    button:disabled {
+      background: #4b5563;
+      cursor: not-allowed;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      margin: 10px 0;
+      border: 1px solid #4b5563;
+      border-radius: 9px;
+      background: #111827;
+      color: white;
+    }
+
+    .task {
+      background: #111827;
+      padding: 14px;
+      margin: 12px 0;
+      border-radius: 10px;
+    }
+
+    .back {
+      background: #374151;
+    }
+
+    .note {
+      font-size: 12px;
+      color: #9ca3af;
+      line-height: 1.5;
+    }
+
+    .status {
+      color: #93c5fd;
+      font-size: 14px;
+      margin-top: 12px;
+    }
   </style>
 </head>
+
 <body>
+
   <h1>🎁 Rewards Zone</h1>
-  <p id="welcome">Welcome!</p>
+  <p class="subtitle" id="welcome">Welcome!</p>
 
   <div class="balance">
-    <p>Your Points</p>
-    <h2>0 Points</h2>
+    <p>Your Total Points</p>
+    <h2 id="points">0</h2>
+    <p>⭐ Keep earning rewards!</p>
+    <p class="note">Demo balance — not a withdrawable balance.</p>
   </div>
 
-  <div class="item" onclick="show('Daily Rewards')">
-    🎁 Daily Rewards
-  </div>
-  <div class="item" onclick="show('Tasks')">
-    📋 Tasks
-  </div>
-  <div class="item" onclick="show('Referral')">
-    👥 Referral
-  </div>
-  <div class="item" onclick="show('Profile')">
-    👤 Profile
-  </div>
-  <div class="item" onclick="show('Advertisements')">
-    📢 Advertisements
+  <!-- MAIN MENU -->
+
+  <div class="menu" id="mainMenu">
+
+    <div class="item" onclick="openSection('daily')">
+      <span>🎁</span>
+      Daily Rewards
+    </div>
+
+    <div class="item" onclick="openSection('ads')">
+      <span>📺</span>
+      Watch Ads
+    </div>
+
+    <div class="item" onclick="openSection('tasks')">
+      <span>📋</span>
+      Tasks
+    </div>
+
+    <div class="item" onclick="openSection('referral')">
+      <span>👥</span>
+      Referral
+    </div>
+
+    <div class="item" onclick="openSection('profile')">
+      <span>👤</span>
+      Profile
+    </div>
+
+    <div class="item" onclick="openSection('withdraw')">
+      <span>💰</span>
+      Withdraw
+    </div>
+
   </div>
 
-  <div id="content"></div>
+  <!-- DAILY REWARDS -->
+
+  <div class="section" id="daily">
+    <h2>🎁 Daily Rewards</h2>
+    <p>Claim your daily demo reward.</p>
+    <h3>+50 Points</h3>
+    <button id="dailyBtn" onclick="claimDaily()">
+      Claim Reward
+    </button>
+    <p id="dailyStatus" class="status"></p>
+    <button class="back" onclick="goHome()">Back</button>
+  </div>
+
+  <!-- ADS -->
+
+  <div class="section" id="ads">
+    <h2>📺 Watch Advertisements</h2>
+    <p>Watch advertisements using the advertising SDK.</p>
+    <button onclick="watchAd()">Watch Advertisement</button>
+    <p id="adStatus" class="status"></p>
+    <p class="note">
+      An interstitial ad is not automatically a rewarded ad.
+      Points will not be credited for an ad until a secure
+      backend verifies a valid reward event.
+    </p>
+    <button class="back" onclick="goHome()">Back</button>
+  </div>
+
+  <!-- TASKS -->
+
+  <div class="section" id="tasks">
+    <h2>📋 Tasks</h2>
+
+    <div class="task">
+      <p>⭐ Visit our Telegram bot</p>
+      <button onclick="visitBot()">Open Bot</button>
+    </div>
+
+    <div class="task">
+      <p>📢 Share Rewards Zone</p>
+      <button onclick="shareApp()">Share</button>
+    </div>
+
+    <p class="note">
+      These are demonstration tasks. Real task completion
+      and rewards require server-side verification.
+    </p>
+
+    <button class="back" onclick="goHome()">Back</button>
+  </div>
+
+  <!-- REFERRAL -->
+
+  <div class="section" id="referral">
+    <h2>👥 Referral Program</h2>
+    <p>Invite your friends to Rewards Zone.</p>
+
+    <input id="refLink" readonly>
+
+    <button onclick="copyReferral()">Copy Referral Link</button>
+    <button onclick="shareApp()">Share Invite</button>
+
+    <p class="note">
+      Referral rewards must be verified by the backend.
+    </p>
+
+    <button class="back" onclick="goHome()">Back</button>
+  </div>
+
+  <!-- PROFILE -->
+
+  <div class="section" id="profile">
+    <h2>👤 My Profile</h2>
+
+    <p><b>Name:</b> <span id="userName">Guest</span></p>
+    <p><b>Username:</b> <span id="username">Not available</span></p>
+    <p><b>Telegram ID:</b> <span id="userId">Not available</span></p>
+    <p><b>Points:</b> <span id="profilePoints">0</span></p>
+
+    <button class="back" onclick="goHome()">Back</button>
+  </div>
+
+  <!-- WITHDRAW -->
+
+  <div class="section" id="withdraw">
+    <h2>💰 Withdraw Points</h2>
+
+    <p>Payment method: UPI</p>
+    <h3>Minimum: 1000 Points</h3>
+
+    <p>Your Points: <b id="withdrawPoints">0</b></p>
+
+    <input
+      type="number"
+      id="withdrawAmount"
+      placeholder="Enter points to withdraw"
+      min="1000">
+
+    <input
+      type="text"
+      id="upiId"
+      placeholder="UPI ID (only when secure backend is connected)">
+
+    <button onclick="requestWithdraw()">
+      Request Withdrawal
+    </button>
+
+    <p id="withdrawStatus" class="status"></p>
+
+    <p class="note">
+      Withdrawal is not active in this demo. A secure backend,
+      verified balance, payment review and authorized payment
+      processing are required before submitting real UPI requests.
+      Never share your UPI PIN or OTP.
+    </p>
+
+    <button class="back" onclick="goHome()">Back</button>
+  </div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+    // =================================
+    // CONFIGURATION
+    // =================================
 
-    const user = tg.initDataUnsafe?.user;
-    if (user?.first_name) {
+    const BOT_USERNAME = "YOUR_BOT_USERNAME";
+
+    // Leave empty until your secure backend is ready.
+    const BACKEND_URL = "";
+
+    // =================================
+    // TELEGRAM INITIALIZATION
+    // =================================
+
+    const tg = window.Telegram?.WebApp;
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const user = tg?.initDataUnsafe?.user;
+
+    if (user) {
       document.getElementById("welcome").innerText =
         "Welcome, " + user.first_name + "!";
+
+      document.getElementById("userName").innerText =
+        user.first_name || "Guest";
+
+      document.getElementById("username").innerText =
+        user.username ? "@" + user.username : "Not available";
+
+      document.getElementById("userId").innerText =
+        user.id || "Not available";
     }
 
-    function show(section) {
-      document.getElementById("content").innerText =
-        section + " section coming soon!";
+    // =================================
+    // DEMO POINT STORAGE
+    // =================================
+
+    let points = Number(localStorage.getItem("rz_points")) || 0;
+
+    function savePoints() {
+      localStorage.setItem("rz_points", points);
+      updatePoints();
     }
-</script>
+
+    function updatePoints() {
+      document.getElementById("points").innerText = points;
+      document.getElementById("profilePoints").innerText = points;
+      document.getElementById("withdrawPoints").innerText = points;
+    }
+
+    updatePoints();
+
+    // =================================
+    // NAVIGATION
+    // =================================
+
+    function openSection(section) {
+      document.getElementById("mainMenu").style.display = "none";
+
+      document.querySelectorAll(".section").forEach(el => {
+        el.classList.remove("active");
+      });
+
+      document.getElementById(section).classList.add("active");
+    }
+
+    function goHome() {
+      document.querySelectorAll(".section").forEach(el => {
+        el.classList.remove("active");
+      });
+
+      document.getElementById("mainMenu").style.display = "grid";
+      updatePoints();
+    }
+
+    // =================================
+    // DAILY REWARD (DEMO ONLY)
+    // =================================
+
+    function claimDaily() {
+      const today = new Date().toISOString().slice(0, 10);
+      const lastClaim = localStorage.getItem("rz_last_claim");
+
+      if (lastClaim === today) {
+        document.getElementById("dailyStatus").innerText =
+          "You have already claimed today's reward.";
+        return;
+      }
+
+      points += 50;
+      localStorage.setItem("rz_last_claim", today);
+      savePoints();
+
+      document.getElementById("dailyStatus").innerText =
+        "50 demo points added successfully!";
+    }
+
+    // =================================
+    // ADVERTISEMENT
+    // =================================
+
+    async function watchAd() {
+      const status = document.getElementById("adStatus");
+
+      if (typeof window.show_12373938 !== "function") {
+        status.innerText = "Advertisement SDK is not available.";
+        return;
+      }
+
+      try {
+        status.innerText = "Opening advertisement...";
+
+        await window.show_12373938({
+          type: "inApp",
+          inAppSettings: {
+            frequency: 2,
+            capping: 0.1,
+            interval: 30,
+            timeout: 5
+          }
+        });
+
+        status.innerText =
+          "Ad flow finished. No points credited; reward verification is required.";
+
+      } catch (error) {
+        console.error(error);
+        status.innerText = "Advertisement could not be completed.";
+      }
+    }
+
+    // =================================
+    // TASKS
+    // =================================
+
+    function visitBot() {
+      if (BOT_USERNAME === "YOUR_BOT_USERNAME") {
+        alert("Set your Telegram bot username in the configuration first.");
+        return;
+      }
+
+      window.open(
+        "https://t.me/" + BOT_USERNAME,
+        "_blank"
+      );
+    }
+
+    // =================================
+    // REFERRAL
+    // =================================
+
+    function getReferralLink() {
+      const id = user?.id;
+
+      if (!id || BOT_USERNAME === "YOUR_BOT_USERNAME") {
+        return "";
+      }
+
+      return "https://t.me/" + BOT_USERNAME +
+        "?start=" + id;
+    }
+
+    document.getElementById("refLink").value =
+      getReferralLink() || "Referral link unavailable";
+
+    function copyReferral() {
+      const link = getReferralLink();
+
+      if (!link) {
+        alert("Configure your bot username first.");
+        return;
+      }
+
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(link)
+          .then(() => alert("Referral link copied!"))
+          .catch(() => alert("Unable to copy the link."));
+      } else {
+        alert(link);
+      }
+    }
+
+    function shareApp() {
+      const link = getReferralLink() ||
+        "https://t.me/" + BOT_USERNAME;
+
+      const shareURL =
+        "https://t.me/share/url?url=" +
+        encodeURIComponent(link) +
+        "&text=" +
+        encodeURIComponent("Join Rewards Zone!");
+
+      window.open(shareURL, "_blank");
+    }
+
+    // =================================
+    // UPI WITHDRAWAL
+    // =================================
+
+    async function requestWithdraw() {
+      const amount = Number(
+        document.getElementById("withdrawAmount").value
+      );
+
+      const upi = document.getElementById("upiId").value.trim();
+
+      const status =
+        document.getElementById("withdrawStatus");
+
+      if (amount < 1000 || !Number.isFinite(amount)) {
+        status.innerText = "Minimum withdrawal is 1000 points.";
+        return;
+      }
+
+      if (amount > points) {
+        status.innerText = "Insufficient points.";
+        return;
+      }
+
+      if (!/^[\w.-]+@[\w.-]+$/.test(upi)) {
+        status.innerText = "Enter a valid UPI ID.";
+        return;
+      }
+
+      if (!BACKEND_URL) {
+        status.innerText =
+          "Withdrawal is not activated. Connect a secure backend first. No details were submitted.";
+        return;
+      }
+
+      if (!user || !tg?.initData) {
+        status.innerText = "Open the app through Telegram.";
+        return;
+      }
+
+      try {
+        status.innerText = "Submitting request...";
+
+        const response = await fetch(
+          BACKEND_URL + "/withdraw",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              initData: tg.initData,
+              amount: amount,
+              upi_id: upi
+            })
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Request failed.");
+        }
+
+        status.innerText =
+          "Withdrawal request submitted for review.";
+
+      } catch (error) {
+        console.error(error);
+        status.innerText = error.message;
+      }
+    }
+
+  </script>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rewards Zone</title>
+
+  <!-- Telegram SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Your advertising SDK -->
+  <script src="https://libtl.com/sdk.js"
+    data-zone="12373938"
+    data-sdk="show_12373938"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      background: #101827;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    h1 {
+      color: #60a5fa;
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      color: #9ca3af;
+      font-size: 14px;
+    }
+
+    .balance {
+      background: linear-gradient(135deg, #1e40af, #4338ca);
+      padding: 24px;
+      border-radius: 18px;
+      margin: 20px 0;
+    }
+
+    .balance h2 {
+      font-size: 34px;
+      margin: 10px 0;
+    }
+
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .item {
+      background: #1f2937;
+      padding: 20px 12px;
+      border-radius: 14px;
+      text-align: center;
+      cursor: pointer;
+      border: 1px solid #374151;
+      font-size: 15px;
+    }
+
+    .item:active {
+      background: #374151;
+    }
+
+    .item span {
+      display: block;
+      font-size: 26px;
+      margin-bottom: 9px;
+    }
+
+    .section {
+      display: none;
+      background: #1f2937;
+      padding: 20px;
+      border-radius: 15px;
+      margin-top: 20px;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .section h2 {
+      color: #60a5fa;
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 15px;
+      margin-top: 10px;
+    }
+
+    button:disabled {
+      background: #4b5563;
+      cursor: not-allowed;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      margin: 10px 0;
+      border: 1px solid #4b5563;
+      border-radius: 9px;
+      background: #111827;
+      color: white;
+    }
+
+    .task {
+      background: #111827;
+      padding: 14px;
+      margin: 12px 0;
+      border-radius: 10px;
+    }
+
+    .back {
+      background: #374151;
+    }
+
+    .note {
+      font-size: 12px;
+      color: #9ca3af;
+      line-height: 1.5;
+    }
+
+    .status {
+      color: #93c5fd;
+      font-size: 14px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>🎁 Rewards Zone</h1>
+  <p class="subtitle" id="welcome">Welcome!</p>
+
+  <div class="balance">
+    <p>Your Total Points</p>
+    <h2 id="points">0</h2>
+    <p>⭐ Keep earning rewards!</p>
+    <p class="note">Demo balance — not a withdrawable balance.</p>
+  </div>
+
+  <!-- MAIN MENU -->
+
+  <div class="menu" id="mainMenu">
+
+    <div class="item" onclick="openSection('daily')">
+      <span>🎁</span>
+      Daily Rewards
+    </div>
+
+    <div class="item" onclick="openSection('ads')">
+      <span>📺</span>
+      Watch Ads
+    </div>
+
+    <div class="item" onclick="openSection('tasks')">
+      <span>📋</span>
+      Tasks
+    </div>
+
+    <div class="item" onclick="openSection('referral')">
+      <span>👥</span>
+      Referral
+    </div>
+
+    <div class="item" onclick="openSection('profile')">
+      <span>👤</span>
+      Profile
+    </div>
+
+    <div class="item" onclick="openSection('withdraw')">
+      <span>💰</span>
+      Withdraw
+    </div>
+
+  </div>
+
+  <!-- DAILY REWARDS -->
+
+  <div class="section" id="daily">
+    <h2>🎁 Daily Rewards</h2>
+    <p>Claim your daily demo reward.</p>
+    <h3>+50 Points</h3>
+    <button id="dailyBtn" onclick="claimDaily()">
+      Claim Reward
+    </button>
+    <p id="dailyStatus" class="status"></p>
+    <button class="back" onclick="goHome()">Back</button>
+  </div>
+
+  <!-- ADS -->
+
+  <div class="section" id="ads">
+    <h2>📺 Watch Advertisements</h2>
+    <p>Watch advertisements using the advertising SDK.</p>
+    <button onclick="watchAd()">Watch Advertisement</button>
+    <p id="adStatus" class="status"></p>
+    <p class="note">
+      An interstitial ad is not automatically a rewarded ad.
+      Points will not be credited for an ad until a secure
+      backend verifies a valid reward event.
+    </p>
+    <button class="back" onclick="goHome()">Back</button>
+  </div>
+
+  <!-- TASKS -->
+
+  <div class="section" id="tasks">
+    <h2>📋 Tasks</h2>
+
+    <div class="task">
+      <p>⭐ Visit our Telegram bot</p>
+      <button onclick="visitBot()">Open Bot</button>
+    </div>
+
+    <div class="task">
+      <p>📢 Share Rewards Zone</p>
+      <button onclick="shareApp()">Share</button>
+    </div>
+
+    <p class="note">
+      These are demonstration tasks. Real task completion
+      and rewards require server-side verification.
+    </p>
+
+    <button class="back" onclick="goHome()">Back</button>
+  </div>
+
+  <!-- REFERRAL -->
+
+  <div class="section" id="referral">
+    <h2>👥 Referral Program</h2>
+    <p>Invite your friends to Rewards Zone.</p>
+
+    <input id="refLink" readonly>
+
+    <button onclick="copyReferral()">Copy Referral Link</button>
+    <button onclick="shareApp()">Share Invite</button>
+
+    <p class="note">
+      Referral rewards must be verified by the backend.
+    </p>
+
+    <button class="back" onclick="goHome()">Back</button>
+  </div>
+
+  <!-- PROFILE -->
+
+  <div class="section" id="profile">
+    <h2>👤 My Profile</h2>
+
+    <p><b>Name:</b> <span id="userName">Guest</span></p>
+    <p><b>Username:</b> <span id="username">Not available</span></p>
+    <p><b>Telegram ID:</b> <span id="userId">Not available</span></p>
+    <p><b>Points:</b> <span id="profilePoints">0</span></p>
+
+    <button class="back" onclick="goHome()">Back</button>
+  </div>
+
+  <!-- WITHDRAW -->
+
+  <div class="section" id="withdraw">
+    <h2>💰 Withdraw Points</h2>
+
+    <p>Payment method: UPI</p>
+    <h3>Minimum: 1000 Points</h3>
+
+    <p>Your Points: <b id="withdrawPoints">0</b></p>
+
+    <input
+      type="number"
+      id="withdrawAmount"
+      placeholder="Enter points to withdraw"
+      min="1000">
+
+    <input
+      type="text"
+      id="upiId"
+      placeholder="UPI ID (only when secure backend is connected)">
+
+    <button onclick="requestWithdraw()">
+      Request Withdrawal
+    </button>
+
+    <p id="withdrawStatus" class="status"></p>
+
+    <p class="note">
+      Withdrawal is not active in this demo. A secure backend,
+      verified balance, payment review and authorized payment
+      processing are required before submitting real UPI requests.
+      Never share your UPI PIN or OTP.
+    </p>
+
+    <button class="back" onclick="goHome()">Back</button>
+  </div>
+
+  <script>
+    // =================================
+    // CONFIGURATION
+    // =================================
+
+    const BOT_USERNAME = "YOUR_BOT_USERNAME";
+
+    // Leave empty until your secure backend is ready.
+    const BACKEND_URL = "";
+
+    // =================================
+    // TELEGRAM INITIALIZATION
+    // =================================
+
+    const tg = window.Telegram?.WebApp;
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const user = tg?.initDataUnsafe?.user;
+
+    if (user) {
+      document.getElementById("welcome").innerText =
+        "Welcome, " + user.first_name + "!";
+
+      document.getElementById("userName").innerText =
+        user.first_name || "Guest";
+
+      document.getElementById("username").innerText =
+        user.username ? "@" + user.username : "Not available";
+
+      document.getElementById("userId").innerText =
+        user.id || "Not available";
+    }
+
+    // =================================
+    // DEMO POINT STORAGE
+    // =================================
+
+    let points = Number(localStorage.getItem("rz_points")) || 0;
+
+    function savePoints() {
+      localStorage.setItem("rz_points", points);
+      updatePoints();
+    }
+
+    function updatePoints() {
+      document.getElementById("points").innerText = points;
+      document.getElementById("profilePoints").innerText = points;
+      document.getElementById("withdrawPoints").innerText = points;
+    }
+
+    updatePoints();
+
+    // =================================
+    // NAVIGATION
+    // =================================
+
+    function openSection(section) {
+      document.getElementById("mainMenu").style.display = "none";
+
+      document.querySelectorAll(".section").forEach(el => {
+        el.classList.remove("active");
+      });
+
+      document.getElementById(section).classList.add("active");
+    }
+
+    function goHome() {
+      document.querySelectorAll(".section").forEach(el => {
+        el.classList.remove("active");
+      });
+
+      document.getElementById("mainMenu").style.display = "grid";
+      updatePoints();
+    }
+
+    // =================================
+    // DAILY REWARD (DEMO ONLY)
+    // =================================
+
+    function claimDaily() {
+      const today = new Date().toISOString().slice(0, 10);
+      const lastClaim = localStorage.getItem("rz_last_claim");
+
+      if (lastClaim === today) {
+        document.getElementById("dailyStatus").innerText =
+          "You have already claimed today's reward.";
+        return;
+      }
+
+      points += 50;
+      localStorage.setItem("rz_last_claim", today);
+      savePoints();
+
+      document.getElementById("dailyStatus").innerText =
+        "50 demo points added successfully!";
+    }
+
+    // =================================
+    // ADVERTISEMENT
+    // =================================
+
+    async function watchAd() {
+      const status = document.getElementById("adStatus");
+
+      if (typeof window.show_12373938 !== "function") {
+        status.innerText = "Advertisement SDK is not available.";
+        return;
+      }
+
+      try {
+        status.innerText = "Opening advertisement...";
+
+        await window.show_12373938({
+          type: "inApp",
+          inAppSettings: {
+            frequency: 2,
+            capping: 0.1,
+            interval: 30,
+            timeout: 5
+          }
+        });
+
+        status.innerText =
+          "Ad flow finished. No points credited; reward verification is required.";
+
+      } catch (error) {
+        console.error(error);
+        status.innerText = "Advertisement could not be completed.";
+      }
+    }
+
+    // =================================
+    // TASKS
+    // =================================
+
+    function visitBot() {
+      if (BOT_USERNAME === "YOUR_BOT_USERNAME") {
+        alert("Set your Telegram bot username in the configuration first.");
+        return;
+      }
+
+      window.open(
+        "https://t.me/" + BOT_USERNAME,
+        "_blank"
+      );
+    }
+
+    // =================================
+    // REFERRAL
+    // =================================
+
+    function getReferralLink() {
+      const id = user?.id;
+
+      if (!id || BOT_USERNAME === "YOUR_BOT_USERNAME") {
+        return "";
+      }
+
+      return "https://t.me/" + BOT_USERNAME +
+        "?start=" + id;
+    }
+
+    document.getElementById("refLink").value =
+      getReferralLink() || "Referral link unavailable";
+
+    function copyReferral() {
+      const link = getReferralLink();
+
+      if (!link) {
+        alert("Configure your bot username first.");
+        return;
+      }
+
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(link)
+          .then(() => alert("Referral link copied!"))
+          .catch(() => alert("Unable to copy the link."));
+      } else {
+        alert(link);
+      }
+    }
+
+    function shareApp() {
+      const link = getReferralLink() ||
+        "https://t.me/" + BOT_USERNAME;
+
+      const shareURL =
+        "https://t.me/share/url?url=" +
+        encodeURIComponent(link) +
+        "&text=" +
+        encodeURIComponent("Join Rewards Zone!");
+
+      window.open(shareURL, "_blank");
+    }
+
+    // =================================
+    // UPI WITHDRAWAL
+    // =================================
+
+    async function requestWithdraw() {
+      const amount = Number(
+        document.getElementById("withdrawAmount").value
+      );
+
+      const upi = document.getElementById("upiId").value.trim();
+
+      const status =
+        document.getElementById("withdrawStatus");
+
+      if (amount < 1000 || !Number.isFinite(amount)) {
+        status.innerText = "Minimum withdrawal is 1000 points.";
+        return;
+      }
+
+      if (amount > points) {
+        status.innerText = "Insufficient points.";
+        return;
+      }
+
+      if (!/^[\w.-]+@[\w.-]+$/.test(upi)) {
+        status.innerText = "Enter a valid UPI ID.";
+        return;
+      }
+
+      if (!BACKEND_URL) {
+        status.innerText =
+          "Withdrawal is not activated. Connect a secure backend first. No details were submitted.";
+        return;
+      }
+
+      if (!user || !tg?.initData) {
+        status.innerText = "Open the app through Telegram.";
+        return;
+      }
+
+      try {
+        status.innerText = "Submitting request...";
+
+        const response = await fetch(
+          BACKEND_URL + "/withdraw",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              initData: tg.initData,
+              amount: amount,
+              upi_id: upi
+            })
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Request failed.");
+        }
+
+        status.innerText =
+          "Withdrawal request submitted for review.";
+
+      } catch (error) {
+        console.error(error);
+        status.innerText = error.message;
+      }
+    }
+
+  </script>
+
 </body>
 </html>
