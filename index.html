@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+zw<!DOCTYPE html>
 <html>
 <head>
   <script src='//libtl.com/sdk.js' data-zone='12373938' data-sdk='show_12373938'></script>
@@ -74,7 +74,17 @@
       document.getElementById("content").innerText =
         section + " section coming soon!";
     }
-  </script><!-- Monetag integration will be added here
+  </script>
+  <!-- Monetag integration will be added here
 after publisher approval and official SDK setup. -->
-</body>
+show_12373938({
+  type: 'inApp',
+  inAppSettings: {
+    frequency: 2,
+    capping: 0.1,
+    interval: 30,
+    timeout: 5,
+    everyPage: false
+  }
+});</body>
 </html>
